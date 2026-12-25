@@ -81,8 +81,13 @@ button:disabled { cursor: default; opacity: .42; }
 }
 .day-head img { object-position: center 50%; }
 .hero > img { object-position: center 43%; }
+.hero .overline { text-align: right; }
+.nav a:hover:not(.active) { background: #f0eee3; }
 .clipboard-fallback { position: fixed; inset-inline-start: 0; top: 0; opacity: 0; }
 .route-link { white-space: normal; }
+.day-summary b[dir="ltr"] { display: inline-block; }
+#checkCount[dir="ltr"] { text-align: right; }
+.budget-table:focus-visible, .gallery:focus-visible { outline: 3px solid #db9b2d; outline-offset: 3px; }
 .topbar .nav { min-width: 0; }
 .top {
   -webkit-backdrop-filter: blur(12px);
@@ -154,6 +159,7 @@ html:has(body.present) { scroll-padding-top: 0; }
 @media (max-width: 800px) {
   .hotel-gallery .photo { flex-basis: 83%; }
   .hero-inner { padding-bottom: 48px; }
+  .hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 358px; }
   .hero-credit { left: max(12px, env(safe-area-inset-left)); }
   .gallery-controls button, .modal button { min-width: 44px; min-height: 44px; }
   .present .container { width: calc(100% - 24px); }

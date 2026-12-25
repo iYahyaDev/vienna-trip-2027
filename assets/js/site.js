@@ -4,7 +4,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const scrollBehavior = () => motion.matches ? 'instant' : 'smooth';
+  const scrollBehavior = () => motion.matches ? 'auto' : 'smooth';
 
   for (const image of $$('img[src]')) {
     const markUnavailable = () => {
@@ -33,7 +33,8 @@
     }
 
     function showPosition() {
-      counter.textContent = (selected + 1) + ' / ' + cards.length;
+      const position = (selected + 1) + ' / ' + cards.length;
+      if (counter.textContent !== position) counter.textContent = position;
       previous.disabled = selected === 0;
       next.disabled = selected === cards.length - 1;
     }
@@ -41,6 +42,8 @@
     function trackScroll() {
       const left = gallery.scrollLeft;
       const stops = snapPositions();
+      if (destination !== null && Math.abs(stops[destination] - left) > 2) return;
+      destination = null;
       selected = stops.reduce((closest, stop, index) =>
         Math.abs(stop - left) < Math.abs(stops[closest] - left) ? index : closest, 0);
       showPosition();
@@ -49,9 +52,14 @@
     function step(direction) {
       const target = Math.min(cards.length - 1, Math.max(0, (destination ?? selected) + direction));
       destination = target;
+      selected = target;
+      showPosition();
       gallery.scrollTo({ left: snapPositions()[target], behavior: scrollBehavior() });
       clearTimeout(settle);
-      settle = setTimeout(() => { destination = null; }, 450);
+      settle = setTimeout(() => {
+        destination = null;
+        trackScroll();
+      }, 550);
     }
 
     previous.addEventListener('click', () => step(-1));
@@ -145,7 +153,13 @@
     enlargePhoto.textContent = 'تصغير −';
     stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
   });
-  modal.addEventListener('keydown', event => {
+  document.addEventListener('keydown', event => {
+    if (!modal.open) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      modal.close();
+      return;
+    }
     if (stage.classList.contains('enlarged') && event.target === stage) return;
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
@@ -268,7 +282,8 @@
     });
     if (pendingSlide === index) pendingSlide = null;
     const presentationIndex = pendingSlide ?? index;
-    slideName.textContent = (presentationIndex + 1) + ' / ' + sections.length;
+    const position = (presentationIndex + 1) + ' / ' + sections.length;
+    if (slideName.textContent !== position) slideName.textContent = position;
     previousSlide.disabled = presentationIndex === 0;
     nextSlide.disabled = presentationIndex === sections.length - 1;
   }
